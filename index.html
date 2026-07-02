@@ -60,6 +60,133 @@
             overflow-x: hidden; 
         }
 
+        /* --- Dark Theme Variables --- */
+        body.dark-theme {
+            --bg-light-primary: #0F172A; /* Slate 900 */
+            --bg-panel-light: #1E293B;   /* Slate 800 */
+            --bg-sub-panel-light: #0F172A; /* Slate 900 for sub-panels */
+            
+            --text-dark-primary: #F1F5F9; /* Slate 100 */
+            --text-muted-light: #94A3B8; /* Slate 400 */
+
+            --accent-blue-main: #38BDF8; /* Cyan-blue */
+            --accent-blue-light: #7DD3FC; /* Lighter cyan-blue */
+            --accent-green-vibrant: #34D399; /* Green 400 */
+            --accent-green-light: #6EE7B7; /* Green 300 */
+
+            --border-soft: #334155;     /* Slate 700 */
+            --border-highlight: #475569; /* Slate 600 */
+            
+            --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.4); 
+            --shadow-subtle: 0 2px 6px rgba(0, 0, 0, 0.3);
+            --shadow-inset-light: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* --- Transitions for theme toggle --- */
+        body, .console-panel, .console-sub-panel, input, select, button, header, main, footer, p, h1, h2, h3, h4, span {
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* --- Theme Toggle Button --- */
+        .theme-toggle-btn {
+            background: var(--bg-sub-panel-light);
+            border: 1px solid var(--border-soft);
+            color: var(--text-dark-primary);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            box-shadow: var(--shadow-subtle);
+            font-size: 1.2rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-toggle-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            background: var(--border-soft);
+        }
+        .theme-toggle-btn i {
+            transition: transform 0.5s ease;
+        }
+        body.dark-theme .theme-toggle-btn i {
+            transform: rotate(360deg);
+        }
+
+        /* --- Transparent Grid Pattern when removeBlackBg active --- */
+        .bg-grid-pattern.transparent-active {
+            background-color: #e2e8f0;
+            background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%, transparent 75%, #cbd5e1 75%, #cbd5e1),
+                              linear-gradient(45deg, #cbd5e1 25%, #f1f5f9 25%, #f1f5f9 75%, #cbd5e1 75%, #cbd5e1);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+        body.dark-theme .bg-grid-pattern.transparent-active {
+            background-color: #0f172a;
+            background-image: linear-gradient(45deg, #1e293b 25%, transparent 25%, transparent 75%, #1e293b 75%, #1e293b),
+                              linear-gradient(45deg, #1e293b 25%, #0f172a 25%, #0f172a 75%, #1e293b 75%, #1e293b);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        /* --- Toggle Switch UI for Settings --- */
+        .toggle-switch-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-sub-panel-light);
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-soft);
+        }
+        .toggle-switch-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-dark-primary);
+        }
+        .switch-control {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+        .switch-control input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider-round {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1;
+            transition: .3s;
+            border-radius: 24px;
+        }
+        .slider-round:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+        .switch-control input:checked + .slider-round {
+            background-color: var(--accent-green-vibrant);
+        }
+        .switch-control input:focus + .slider-round {
+            box-shadow: 0 0 1px var(--accent-green-vibrant);
+        }
+        .switch-control input:checked + .slider-round:before {
+            transform: translateX(24px);
+        }
+
         /* Font Awesome specific sizing to match conceptual sizes */
         .fa-icon-standard { font-size: var(--icon-size-standard); } /* 1.5rem (24px) */
         .fa-icon-large { font-size: var(--icon-size-large); }     /* 2rem (32px) */
@@ -1022,6 +1149,50 @@
 
         const sanitizeApiKey = (key) => key.replace(/[^a-zA-Z0-9-_]/g, '').trim();
 
+        // Utility function to remove black background and make it transparent (PNG)
+        const removeBlackBackground = (imageUrl) => {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.src = imageUrl;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imgData.data;
+                    
+                    // Traverse all pixels and convert dark background pixels to transparent
+                    for (let i = 0; i < data.length; i += 4) {
+                        const r = data[i];
+                        const g = data[i+1];
+                        const b = data[i+2];
+                        
+                        // If pixel is close to black (luma low threshold)
+                        if (r < 35 && g < 35 && b < 35) {
+                            const maxVal = Math.max(r, g, b);
+                            if (maxVal <= 10) {
+                                data[i+3] = 0; // Completely transparent
+                            } else {
+                                // Linear interpolation for smooth edges
+                                const alpha = ((maxVal - 10) / 25) * 255;
+                                data[i+3] = Math.min(data[i+3], alpha);
+                            }
+                        }
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = (err) => {
+                    console.error("去除背景載入失敗，返回原圖:", err);
+                    resolve(imageUrl);
+                };
+            });
+        };
+
         const setAppError = (setError, message) => {
             console.error(message);
             setError(message);
@@ -1169,7 +1340,27 @@ Do not alter the core appearance or species of the subject.`;
             );
         };
 
-        const StickerDisplay = ({ emotion, imageUrl, onDownload, onRegenerate, status }) => {
+        const StickerDisplay = ({ emotion, imageUrl, onDownload, onRegenerate, status, removeBlackBg }) => {
+            const [displayUrl, setDisplayUrl] = useState(imageUrl);
+            const [isProcessing, setIsProcessing] = useState(false);
+
+            useEffect(() => {
+                let isMounted = true;
+                if (removeBlackBg && imageUrl && status === 'success') {
+                    setIsProcessing(true);
+                    removeBlackBackground(imageUrl).then(processed => {
+                        if (isMounted) {
+                            setDisplayUrl(processed);
+                            setIsProcessing(false);
+                        }
+                    });
+                } else {
+                    setDisplayUrl(imageUrl);
+                    setIsProcessing(false);
+                }
+                return () => { isMounted = false; };
+            }, [imageUrl, removeBlackBg, status]);
+
             let statusIcon;
             let cardClass = "sticker-card-base";
             if (status === 'success') {
@@ -1181,8 +1372,14 @@ Do not alter the core appearance or species of the subject.`;
 
             return (
                 <div className={`relative group ${cardClass}`}>
-                    <div className="sticker-card-image-wrapper bg-grid-pattern">
-                        <img src={imageUrl} alt={`貼圖表情 ${emotion}`} className="w-full h-full object-contain" />
+                    <div className={`sticker-card-image-wrapper bg-grid-pattern ${removeBlackBg ? 'transparent-active' : ''}`}>
+                        {isProcessing ? (
+                            <div className="flex items-center justify-center w-full h-full">
+                                <LoadingSpinner className="fa-icon-standard" />
+                            </div>
+                        ) : (
+                            <img src={displayUrl} alt={`貼圖表情 ${emotion}`} className="w-full h-full object-contain" />
+                        )}
                     </div>
                     <p className="sticker-card-emotion">{emotion}</p>
                     
@@ -1199,7 +1396,7 @@ Do not alter the core appearance or species of the subject.`;
                                 </Tooltip>
                                 <Tooltip text="下載貼圖">
                                     <button
-                                        onClick={() => onDownload(imageUrl, emotion)}
+                                        onClick={() => onDownload(displayUrl, emotion)}
                                         aria-label="下載貼圖"
                                     >
                                         <i className="fa-solid fa-download fa-icon-medium"></i>
@@ -1387,7 +1584,7 @@ Do not alter the core appearance or species of the subject.`;
         };
 
         // NEW: Edit Sticker Prompt Modal (Modified to only edit ID and regenerate base/memeText)
-        const EditStickerPromptModal = ({ isOpen, onClose, prompt, onSave, getActiveApiKey, customStyleInput }) => {
+        const EditStickerPromptModal = ({ isOpen, onClose, prompt, onSave, getActiveApiKey, customStyleInput, selectedModel }) => {
             const [localId, setLocalId] = useState(prompt?.id || '');
             const [isSaving, setIsSaving] = useState(false);
             const [modalError, setModalError] = useState(null);
@@ -1413,7 +1610,7 @@ Do not alter the core appearance or species of the subject.`;
                 setIsSaving(true);
                 setModalError(null);
 
-                const apiUrl = `${CONSTANTS.API_URLS.GENERATE_CONTENT}?key=${apiKey}`;
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`;
                 
                 // System prompt to regenerate base and memeText based on the new ID and existing style
                 const systemPrompt = `You are a creative assistant that generates fun and expressive chat sticker ideas. Based on the provided Traditional Chinese sticker name "${localId}" and the overall sticker style "${customStyleInput}", generate a detailed \`base\` prompt in English for an image generation model and a short, catchy, English \`memeText\` for the sticker.
@@ -1547,6 +1744,9 @@ Schema:
             
             const [apiKey, setApiKey] = useState('');
             const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
+            const [selectedModel, setSelectedModel] = useState('gemini-2.5-flash');
+            const [isDarkMode, setIsDarkMode] = useState(false);
+            const [removeBlackBg, setRemoveBlackBg] = useState(true);
 
             // Edit Prompt Modal State
             const [isEditPromptModalOpen, setIsEditPromptModalOpen] = useState(false);
@@ -1571,11 +1771,27 @@ Schema:
                 return activeStickerPrompts.filter(p => selectedStickers.includes(p.id));
             }, [activeStickerPrompts, selectedStickers]);
 
-            // On component mount: load saved API key
+            // On component mount: load saved settings
             useEffect(() => {
                 const savedApiKey = localStorage.getItem('geminiApiKey');
                 if (savedApiKey) {
                     setApiKey(savedApiKey);
+                }
+                const savedModel = localStorage.getItem('geminiSelectedModel');
+                if (savedModel) {
+                    setSelectedModel(savedModel);
+                }
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'dark') {
+                    setIsDarkMode(true);
+                    document.body.classList.add('dark-theme');
+                } else {
+                    setIsDarkMode(false);
+                    document.body.classList.remove('dark-theme');
+                }
+                const savedRemoveBg = localStorage.getItem('geminiRemoveBlackBg');
+                if (savedRemoveBg !== null) {
+                    setRemoveBlackBg(savedRemoveBg === 'true');
                 }
             }, []);
 
@@ -1588,6 +1804,30 @@ Schema:
                 }, CONSTANTS.DEBOUNCE_DELAY),
                 []
             );
+
+            const handleModelChange = useCallback((newModel) => {
+                setSelectedModel(newModel);
+                localStorage.setItem('geminiSelectedModel', newModel);
+            }, []);
+
+            const toggleTheme = () => {
+                setIsDarkMode(prev => {
+                    const next = !prev;
+                    if (next) {
+                        document.body.classList.add('dark-theme');
+                        localStorage.setItem('theme', 'dark');
+                    } else {
+                        document.body.classList.remove('dark-theme');
+                        localStorage.setItem('theme', 'light');
+                    }
+                    return next;
+                });
+            };
+
+            const handleRemoveBlackBgChange = useCallback((value) => {
+                setRemoveBlackBg(value);
+                localStorage.setItem('geminiRemoveBlackBg', value ? 'true' : 'false');
+            }, []);
 
             const getActiveApiKey = useCallback(() => apiKey.trim(), [apiKey]);
 
@@ -1867,7 +2107,11 @@ Schema:
                     }
 
                     const imagePromises = successfulImages.map(async (img) => {
-                        const response = await fetch(img.imageUrl);
+                        let finalUrl = img.imageUrl;
+                        if (removeBlackBg) {
+                            finalUrl = await removeBlackBackground(img.imageUrl);
+                        }
+                        const response = await fetch(finalUrl);
                         const blob = await response.blob();
                         const fileName = `sticker-${img.id.toLowerCase().replace(/\s+/g, '-')}.png`;
                         zip.file(fileName, blob);
@@ -1949,7 +2193,7 @@ Schema:
                 setSelectedStickers([]); 
 
                 const currentApiKey = getActiveApiKey();
-                const apiUrl = `${CONSTANTS.API_URLS.GENERATE_CONTENT}?key=${currentApiKey}`;
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${currentApiKey}`;
                 
                 const systemPrompt = `You are a creative assistant that generates fun and expressive chat sticker ideas. Based on the user's preferred sticker style "${styleDescription}", provide a list of exactly ${stickerCount} diverse and commonly used chat sticker ideas (reactions). Each idea MUST include:
 1.  A short, descriptive \`id\` in Traditional Chinese (e.g., '喝咖啡', '打電動'). This will be the user-facing name.
@@ -2030,10 +2274,21 @@ Your response MUST be a valid JSON array of objects, following this exact schema
                         onSave={handleSaveEditedPrompt}
                         getActiveApiKey={getActiveApiKey}
                         customStyleInput={customStyleInput}
+                        selectedModel={selectedModel}
                     />
 
                     <div className="container min-h-screen flex flex-col">
                         <ErrorNotification message={error} onDismiss={() => setError(null)} />
+                        
+                        <div className="flex justify-end p-4">
+                            <button 
+                                className="theme-toggle-btn" 
+                                onClick={toggleTheme}
+                                aria-label="切換亮暗模式"
+                            >
+                                <i className={`fa-solid ${isDarkMode ? 'fa-sun text-yellow-400' : 'fa-moon text-slate-700'}`}></i>
+                            </button>
+                        </div>
                         
                         <header>
                             <h1 className="font-bold">
@@ -2049,7 +2304,7 @@ Your response MUST be a valid JSON array of objects, following this exact schema
                                 <div className="console-panel">
                                     <h2 className="console-section-header">
                                         <i className="fa-solid fa-gear fa-icon-large text-accent-blue-main"></i>
-                                        前置設定：API 金鑰
+                                        前置設定：API 金鑰與功能
                                     </h2>
                                     <div className="info-box">
                                         <p>為使用 AI 貼圖產生功能，請先前往 Google AI Studio 申請並貼上您的免費 API 金鑰。此金鑰將僅儲存在您的瀏覽器中，不會上傳至任何伺服器。</p>
@@ -2068,6 +2323,36 @@ Your response MUST be a valid JSON array of objects, following this exact schema
                                             autoComplete="off"
                                             disabled={isAnyAiProcessActive}
                                         />
+                                    </div>
+                                    <div className="mt-4">
+                                        <div className="api-key-label-wrapper">
+                                            <label htmlFor="user-api-model">使用 Gemini 模型</label>
+                                        </div>
+                                        <select
+                                            id="user-api-model"
+                                            value={selectedModel}
+                                            onChange={(e) => handleModelChange(e.target.value)}
+                                            disabled={isAnyAiProcessActive}
+                                        >
+                                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (目前最穩定)</option>
+                                            <option value="gemini-3.5-flash">Gemini 3.5 Flash (常因高流量回報 503)</option>
+                                            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite (流暢備用)</option>
+                                            <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                                        </select>
+                                    </div>
+                                    <div className="mt-4">
+                                        <div className="toggle-switch-wrapper">
+                                            <span className="toggle-switch-label">自動移除黑色背景 (透明 PNG)</span>
+                                            <label className="switch-control">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={removeBlackBg}
+                                                    onChange={(e) => handleRemoveBlackBgChange(e.target.checked)}
+                                                    disabled={isAnyAiProcessActive}
+                                                />
+                                                <span className="slider-round"></span>
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -2363,6 +2648,7 @@ Your response MUST be a valid JSON array of objects, following this exact schema
                                                             onDownload={handleDownloadRequest}
                                                             onRegenerate={() => regenerateImageAtIndex(index)}
                                                             status={img.status}
+                                                             removeBlackBg={removeBlackBg}
                                                         />;
                                                     case 'failed':
                                                         return <ErrorCard
